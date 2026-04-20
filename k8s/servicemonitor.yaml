@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: go-observe4
+  namespace: default
+  labels:
+    app: go-observe4
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: go-observe4
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
+  namespaceSelector:
+    matchNames:
+      - default

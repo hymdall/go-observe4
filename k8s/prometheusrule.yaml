@@ -1,0 +1,49 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: go-observe4
+  namespace: default
+  labels:
+    app: go-observe4
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: go-observe4.rules
+      interval: 30s
+      rules:
+        - alert: HighErrorRate
+          expr: |
+            rate(go_observe4_http_requests_total{status_code=~"5.."}[5m])
+            / rate(go_observe4_http_requests_total[5m]) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            service: go-observe4
+          annotations:
+            summary: "High error rate on go-observe4"
+            description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes."
+
+        - alert: SlowResponses
+          expr: |
+            histogram_quantile(0.95,
+              rate(go_observe4_http_duration_seconds_bucket[5m])
+            ) > 2
+          for: 10m
+          labels:
+            severity: warning
+            service: go-observe4
+          annotations:
+            summary: "Slow p95 response on go-observe4"
+            description: "p95 latency is {{ $value }}s (threshold 2s)."
+
+        - alert: PodNotReady
+          expr: |
+            kube_pod_status_ready{namespace="default",
+              pod=~"go-observe4-.*", condition="true"} == 0
+          for: 5m
+          labels:
+            severity: critical
+            service: go-observe4
+          annotations:
+            summary: "go-observe4 pod not ready"
+            description: "Pod {{ $labels.pod }} has been not-ready for 5 minutes."

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: go-observe4
+  description: go-microservice
+  annotations:
+
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/metrics"
+    grafana/dashboard-url: "http://localhost:31033/d/go-observe4-svc/go-observe4"
+    observer-simple/service-url: "http://localhost:30081"
+
+spec:
+  type: service
+  lifecycle: production
+  owner: user:Abhishek-Gaurav234
+  system: examples
